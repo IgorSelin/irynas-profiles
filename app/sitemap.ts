@@ -2,6 +2,9 @@ import { getReviews } from '@/lib/serverReviews';
 import { MetadataRoute } from 'next';
 import { getBlogPosts, getTours } from '@/lib/content';
 
+// Rebuilt hourly, like the review cache, so a new review or reply shows up here without a redeploy
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com').replace(/\/+$/, '');
 
