@@ -3,8 +3,9 @@ import Reviews from '@/components/Reviews';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { getReviews } from '@/lib/serverReviews';
+import { SITE_URL } from '@/lib/site';
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com';
+const baseUrl = SITE_URL;
 
 export const metadata: Metadata = {
   title: 'Всі відгуки | Ірина Красіцька | Екскурсії по Львову',

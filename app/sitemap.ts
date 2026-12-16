@@ -1,8 +1,9 @@
 import { MetadataRoute } from 'next';
 import { getBlogPosts, getTours } from '@/lib/content';
+import { SITE_URL } from '@/lib/site';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com').replace(/\/+$/, '');
+  const baseUrl = SITE_URL;
 
   const lastMainPageUpdate = new Date('2026-01-16');
   const lastToursPageUpdate = new Date('2026-01-16');

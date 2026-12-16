@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import { getTours } from '@/lib/content';
+import { SITE_URL } from '@/lib/site';
 
 export async function GET() {
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com').replace(/\/+$/, '');
+  const baseUrl = SITE_URL;
   const siteTitle = 'Екскурсії з Іриною Красіцькою';
   const siteDescription =
     'Професійний екскурсовод у Львові Ірина Красіцька. Авторські екскурсії по історичному центру Львова, легенди, архітектура, кавовий Львів.';

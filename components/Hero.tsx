@@ -3,9 +3,10 @@
 import { useEffect, useRef } from 'react';
 import { gsap, useGSAP, MOTION_OK } from '@/lib/gsap';
 import { PhoneIcon, PHONE } from './icons';
+import { SITE_URL } from '@/lib/site';
 
 export default function Hero() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com';
+  const baseUrl = SITE_URL;
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 

@@ -5,8 +5,9 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import Link from 'next/link';
 import Image from 'next/image';
 import { getTours } from '@/lib/content';
+import { SITE_URL } from '@/lib/site';
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com';
+const baseUrl = SITE_URL;
 
 export const metadata: Metadata = {
   title: 'Екскурсії по центру Львова | Історичний центр | Ірина Красіцька',

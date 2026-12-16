@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import ImageWithSkeleton from './ImageWithSkeleton';
+import { SITE_URL } from '@/lib/site';
 
 const staticPhotos = [
   { id: 1, src: '/images/tour-opera.webp', alt: 'Оперний театр', category: 'Львів' },
@@ -60,7 +61,7 @@ export default function Gallery() {
 
   const filteredPhotos = filter === 'Всі' ? photos : photos.filter((p) => p.category === filter);
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com';
+  const baseUrl = SITE_URL;
 
   const imageSchema = {
     '@context': 'https://schema.org',

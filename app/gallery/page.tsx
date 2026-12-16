@@ -2,8 +2,9 @@ import { Metadata } from 'next';
 import Gallery from '@/components/Gallery';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { SITE_URL } from '@/lib/site';
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com';
+const baseUrl = SITE_URL;
 
 export const metadata: Metadata = {
   title: 'Галерея | Екскурсії Львовом з Іриною Красіцькою',

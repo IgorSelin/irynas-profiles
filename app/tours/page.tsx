@@ -3,8 +3,9 @@ import Navbar from '@/components/Navbar';
 import Tours from '@/components/Tours';
 import Footer from '@/components/Footer';
 import { getTours } from '@/lib/content';
+import { SITE_URL } from '@/lib/site';
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com';
+const baseUrl = SITE_URL;
 
 export const metadata: Metadata = {
   title: 'Екскурсії по Львову з Іриною Красіцькою | Доступні тури та маршрути',
