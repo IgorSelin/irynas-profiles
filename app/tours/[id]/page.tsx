@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { getTours } from '@/lib/content';
 import { getReviews } from '@/lib/serverReviews';
+import { languageAlternates } from '@/lib/i18n';
 
 // Re-render hourly so new reviews and replies reach the HTML that crawlers read
 export const revalidate = 3600;
@@ -39,6 +40,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
     description: tourDescription,
     keywords: `${tour.title}, екскурсія Львів, ${tour.tags?.join(', ') || ''}, Ірина Красіцька`,
     alternates: {
+      languages: languageAlternates(`/tours/${tour.slug}`),
       canonical: tourUrl,
     },
     openGraph: {

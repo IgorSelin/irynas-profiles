@@ -1,16 +1,47 @@
 import Link from 'next/link';
 import { EMAIL, Monogram, PHONE, PHONE_LABEL, SocialIcon, socials } from './icons';
+import type { Lang } from '@/lib/i18n';
 
-const links = [
-  { label: 'Про мене', href: '/#about' },
-  { label: 'Екскурсії', href: '/#tours' },
-  { label: 'Блог', href: '/blog' },
-  { label: 'Галерея', href: '/gallery' },
-  { label: 'Відгуки', href: '/reviews' },
-  { label: 'Контакти', href: '/#contact' },
-];
+const TEXT = {
+  uk: {
+    links: [
+      { label: 'Про мене', href: '/#about' },
+      { label: 'Екскурсії', href: '/#tours' },
+      { label: 'Блог', href: '/blog' },
+      { label: 'Галерея', href: '/gallery' },
+      { label: 'Відгуки', href: '/reviews' },
+      { label: 'Контакти', href: '/#contact' },
+    ],
+    home: '/',
+    name: 'Ірина Красіцька',
+    tagline: 'екскурсії Львовом',
+    about:
+      'Я показую Львів через деталі, які більшість не помічає. Історія міста без сухих дат — через людей, сенси та розуміння міста.',
+    menu: 'Нижнє меню',
+    rights: 'Всі права захищені.',
+  },
+  // cspell:disable
+  pl: {
+    links: [
+      { label: 'O mnie', href: '/pl#about' },
+      { label: 'Wycieczki', href: '/pl/tours' },
+      { label: 'Kontakt', href: '/pl#contact' },
+      { label: 'Українською', href: '/' },
+    ],
+    home: '/pl',
+    name: 'Iryna Krasicka',
+    tagline: 'wycieczki po Lwowie',
+    about:
+      'Pokazuję Lwów przez detale, których większość nie zauważa. Historia miasta bez suchych dat, opowiedziana przez ludzi i ich losy.',
+    menu: 'Menu w stopce',
+    rights: 'Wszelkie prawa zastrzeżone.',
+  },
+  // cspell:enable
+};
 
-export default function Footer() {
+export default function Footer({ lang = 'uk' }: { lang?: Lang }) {
+  const t = TEXT[lang];
+  const links = t.links;
   const currentYear = new Date().getFullYear();
 
   return (
@@ -18,20 +49,17 @@ export default function Footer() {
       <div className="container mx-auto px-4 md:px-6">
         <div className="grid gap-12 border-b border-white/10 pb-14 md:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <Link href="/" className="inline-flex items-center gap-3">
+            <Link href={t.home} className="inline-flex items-center gap-3">
               <Monogram className="h-12 w-12" />
               <span className="flex flex-col leading-tight">
-                <span className="font-display text-lg font-semibold tracking-tight">Ірина Красіцька</span>
-                <span className="text-sm text-white/60">екскурсії Львовом</span>
+                <span className="font-display text-lg font-semibold tracking-tight">{t.name}</span>
+                <span className="text-sm text-white/60">{t.tagline}</span>
               </span>
             </Link>
-            <p className="mt-6 max-w-sm leading-relaxed text-white/60">
-              Я показую Львів через деталі, які більшість не помічає. Історія міста без сухих дат — через людей, сенси
-              та розуміння міста.
-            </p>
+            <p className="mt-6 max-w-sm leading-relaxed text-white/60">{t.about}</p>
           </div>
 
-          <nav aria-label="Нижнє меню" className="lg:col-span-3">
+          <nav aria-label={t.menu} className="lg:col-span-3">
             <ul className="grid grid-cols-2 gap-x-6 gap-y-3">
               {links.map((link) => (
                 <li key={link.label}>
@@ -68,7 +96,9 @@ export default function Footer() {
           </div>
         </div>
 
-        <p className="pt-8 text-sm text-white/60">&copy; {currentYear} Ірина Красіцька. Всі права захищені.</p>
+        <p className="pt-8 text-sm text-white/60">
+          &copy; {currentYear} {t.name}. {t.rights}
+        </p>
       </div>
     </footer>
   );

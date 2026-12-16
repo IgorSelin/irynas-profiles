@@ -3,6 +3,7 @@ import Navbar from '@/components/Navbar';
 import Tours from '@/components/Tours';
 import Footer from '@/components/Footer';
 import { getTours } from '@/lib/content';
+import { languageAlternates } from '@/lib/i18n';
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com';
 
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
   keywords:
     'Ірина Красіцька, авторські екскурсії Львів, тури Львів, маршрути Львів, історичний центр Львова, кавовий Львів',
   alternates: {
+    languages: languageAlternates('/tours'),
     canonical: `${baseUrl}/tours`,
   },
   openGraph: {

@@ -1,4 +1,32 @@
 import { EMAIL, PHONE, PHONE_LABEL, SocialIcon, socials } from './icons';
+import type { Lang } from '@/lib/i18n';
+
+const TEXT = {
+  uk: {
+    title: 'Контакти',
+    intro:
+      'Щоб замовити екскурсію, подзвоніть або напишіть. Обговоримо дату, маршрут і ваші побажання, зазвичай відповідаю протягом кількох годин.',
+    whereLabel: 'Де',
+    where: 'Львів та околиці, виїзди в Карпати й Польщу',
+    whenLabel: 'Коли',
+    when: 'Щодня, 9:00–20:00, включно з вихідними',
+    mapTitle: 'Локація Львів',
+    leaveReview: 'Залишити відгук на Google Maps',
+  },
+  // cspell:disable
+  pl: {
+    title: 'Kontakt',
+    intro:
+      'Żeby zarezerwować wycieczkę, zadzwońcie albo napiszcie. Ustalimy termin, trasę i Wasze życzenia. Zwykle odpowiadam w ciągu kilku godzin.',
+    whereLabel: 'Gdzie',
+    where: 'Lwów i okolice, wyjazdy w Karpaty i do Polski',
+    whenLabel: 'Kiedy',
+    when: 'Codziennie, 9:00–20:00, także w weekendy',
+    mapTitle: 'Lwów na mapie',
+    leaveReview: 'Zostaw opinię w Mapach Google',
+  },
+  // cspell:enable
+};
 
 const messengers = [
   { label: 'Viber', href: `viber://chat?number=%2B${PHONE.slice(1)}` },
@@ -7,17 +35,15 @@ const messengers = [
 ];
 
 // isPageTitle: on /contact the section heading is the page's main heading (h1); on the home page the hero has it
-export default function Contact({ isPageTitle }: { isPageTitle?: boolean }) {
+export default function Contact({ isPageTitle, lang = 'uk' }: { isPageTitle?: boolean; lang?: Lang }) {
+  const t = TEXT[lang];
   const Heading = isPageTitle ? 'h1' : 'h2';
   return (
     <section id="contact" data-nav-dark className="bg-night py-24 text-white md:py-32">
       <div className="container mx-auto grid gap-14 px-4 md:px-6 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-7">
-          <Heading className="text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.05]">Контакти</Heading>
-          <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/70">
-            Щоб замовити екскурсію, подзвоніть або напишіть. Обговоримо дату, маршрут і ваші побажання, зазвичай
-            відповідаю протягом кількох годин.
-          </p>
+          <Heading className="text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.05]">{t.title}</Heading>
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/70">{t.intro}</p>
 
           <a
             href={`tel:${PHONE}`}
@@ -41,12 +67,12 @@ export default function Contact({ isPageTitle }: { isPageTitle?: boolean }) {
 
           <dl className="mt-14 grid max-w-lg gap-8 border-t border-white/10 pt-8 sm:grid-cols-2">
             <div>
-              <dt className="text-sm text-white/50">Де</dt>
-              <dd className="mt-1 text-lg">Львів та околиці, виїзди в Карпати й Польщу</dd>
+              <dt className="text-sm text-white/50">{t.whereLabel}</dt>
+              <dd className="mt-1 text-lg">{t.where}</dd>
             </div>
             <div>
-              <dt className="text-sm text-white/50">Коли</dt>
-              <dd className="mt-1 text-lg">Щодня, 9:00–20:00, включно з вихідними</dd>
+              <dt className="text-sm text-white/50">{t.whenLabel}</dt>
+              <dd className="mt-1 text-lg">{t.when}</dd>
             </div>
           </dl>
 
@@ -77,7 +103,7 @@ export default function Contact({ isPageTitle }: { isPageTitle?: boolean }) {
               allowFullScreen
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              title="Локація Львів"
+              title={t.mapTitle}
             />
           </div>
           <a
@@ -86,7 +112,7 @@ export default function Contact({ isPageTitle }: { isPageTitle?: boolean }) {
             rel="noopener noreferrer"
             className="w-fit text-white/70 underline decoration-white/30 underline-offset-4 transition-colors hover:text-gold-300 hover:decoration-gold-300"
           >
-            Залишити відгук на Google Maps
+            {t.leaveReview}
           </a>
         </div>
       </div>

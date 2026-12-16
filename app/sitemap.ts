@@ -1,6 +1,7 @@
 import { getReviews } from '@/lib/serverReviews';
 import { MetadataRoute } from 'next';
-import { getBlogPosts, getTours } from '@/lib/content';
+import { getBlogPosts, getPolishTours, getTours } from '@/lib/content';
+import { languageAlternates } from '@/lib/i18n';
 
 // Rebuilt hourly, like the review cache, so a new review or reply shows up here without a redeploy
 export const revalidate = 3600;
@@ -8,7 +9,12 @@ export const revalidate = 3600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com').replace(/\/+$/, '');
 
-  const [tours, blogPosts, siteReviews] = await Promise.all([getTours(), getBlogPosts(), getReviews()]);
+  const [tours, blogPosts, siteReviews, polishTours] = await Promise.all([
+    getTours(),
+    getBlogPosts(),
+    getReviews(),
+    getPolishTours(),
+  ]);
   const tourReviews = await Promise.all(tours.map((tour) => getReviews(tour.id)));
 
   // Only real dates: when a page's own content last changed (a review, a reply, a post). Pages whose
@@ -22,6 +28,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: 'monthly' as const,
     priority: 0.7,
   }));
+
+  // Each Polish page lists both language versions, so search engines pair /pl/... with its Ukrainian original
+  const polishPages = [
+    { path: '/', changeFrequency: 'weekly' as const, priority: 0.8 },
+    { path: '/tours', changeFrequency: 'weekly' as const, priority: 0.7 },
+    ...polishTours.map((tour) => ({
+      path: `/tours/${tour.slug}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    })),
+  ].map(({ path, ...rest }) => {
+    const languages = languageAlternates(path);
+    return { url: languages.pl, alternates: { languages: { uk: languages.uk, pl: languages.pl } }, ...rest };
+  });
 
   const blogPages = blogPosts.map((post) => ({
     url: `${baseUrl}/blog/${post.slug}`,
@@ -76,6 +96,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     ...blogPages,
     ...tourPages,
+    ...polishPages,
   ];
 }
 

@@ -4,15 +4,44 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Monogram, PhoneIcon, PHONE, PHONE_LABEL } from './icons';
+import { otherLanguagePath, type Lang } from '@/lib/i18n';
 
-const navLinks = [
-  { href: '/#about', label: 'Про мене' },
-  { href: '/#tours', label: 'Екскурсії' },
-  { href: '/blog', label: 'Блог' },
-  { href: '/reviews', label: 'Відгуки' },
-  { href: '/gallery', label: 'Галерея' },
-  { href: '/#contact', label: 'Контакти' },
-];
+const TEXT = {
+  uk: {
+    links: [
+      { href: '/#about', label: 'Про мене' },
+      { href: '/#tours', label: 'Екскурсії' },
+      { href: '/blog', label: 'Блог' },
+      { href: '/reviews', label: 'Відгуки' },
+      { href: '/gallery', label: 'Галерея' },
+      { href: '/#contact', label: 'Контакти' },
+    ],
+    name: 'Ірина Красіцька',
+    tagline: 'екскурсії Львовом',
+    openMenu: 'Відкрити меню',
+    closeMenu: 'Закрити меню',
+    switchLabel: 'PL',
+    // cspell:disable-next-line
+    switchTitle: 'Wersja polska',
+    switchLang: 'pl',
+  },
+  // cspell:disable
+  pl: {
+    links: [
+      { href: '/pl#about', label: 'O mnie' },
+      { href: '/pl/tours', label: 'Wycieczki' },
+      { href: '/pl#contact', label: 'Kontakt' },
+    ],
+    name: 'Iryna Krasicka',
+    tagline: 'wycieczki po Lwowie',
+    openMenu: 'Otwórz menu',
+    closeMenu: 'Zamknij menu',
+    switchLabel: 'UA',
+    switchTitle: 'Українська версія',
+    switchLang: 'uk',
+  },
+  // cspell:enable
+};
 
 // Same-page anchors scroll smoothly; on other pages the link navigates to the home page section
 function scrollToAnchor(e: React.MouseEvent<HTMLAnchorElement>, href: string, offset: number) {
@@ -28,9 +57,13 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [onDark, setOnDark] = useState(false);
   const pathname = usePathname();
+  const lang: Lang = pathname === '/pl' || pathname.startsWith('/pl/') ? 'pl' : 'uk';
+  const t = TEXT[lang];
+  const navLinks = t.links;
+  const languageSwitch = { href: otherLanguagePath(pathname), hrefLang: t.switchLang, title: t.switchTitle };
 
   // clear: over the home hero or under the open menu; dark/light: a bar matching the section beneath it
-  const theme = isOpen || !(scrolled || pathname !== '/') ? 'clear' : onDark ? 'dark' : 'light';
+  const theme = isOpen || !(scrolled || (pathname !== '/' && pathname !== '/pl')) ? 'clear' : onDark ? 'dark' : 'light';
   const light = theme === 'light';
 
   useEffect(() => {
@@ -67,13 +100,15 @@ export default function Navbar() {
     >
       <div className="container mx-auto px-4 md:px-6">
         <div className="flex h-16 items-center justify-between md:h-20">
-          <Link href="/" className="relative z-[70] flex items-center gap-3" onClick={() => setIsOpen(false)}>
+          <Link
+            href={lang === 'pl' ? '/pl' : '/'}
+            className="relative z-[70] flex items-center gap-3"
+            onClick={() => setIsOpen(false)}
+          >
             <Monogram className="h-10 w-10 md:h-11 md:w-11" />
             <span className="flex flex-col leading-tight">
-              <span className="font-display text-[15px] font-semibold tracking-tight md:text-base">
-                Ірина Красіцька
-              </span>
-              <span className={`text-[13px] ${light ? 'text-ink/65' : 'text-white/70'}`}>екскурсії Львовом</span>
+              <span className="font-display text-[15px] font-semibold tracking-tight md:text-base">{t.name}</span>
+              <span className={`text-[13px] ${light ? 'text-ink/65' : 'text-white/70'}`}>{t.tagline}</span>
             </span>
           </Link>
 
@@ -97,6 +132,14 @@ export default function Navbar() {
                 </Link>
               );
             })}
+            <Link
+              {...languageSwitch}
+              className={`rounded-full px-3 py-2 text-[15px] font-semibold transition-colors ${
+                light ? 'hover:bg-stone' : 'hover:bg-white/10'
+              }`}
+            >
+              {t.switchLabel}
+            </Link>
             <a
               href={`tel:${PHONE}`}
               className="ml-3 inline-flex items-center gap-2 rounded-full bg-gold-400 px-5 py-2.5 text-[15px] font-semibold text-night transition-colors hover:bg-gold-300"
@@ -111,7 +154,7 @@ export default function Navbar() {
             className={`relative z-[70] flex h-11 w-11 items-center justify-center rounded-full lg:hidden ${
               light ? 'bg-stone' : 'bg-white/10'
             }`}
-            aria-label={isOpen ? 'Закрити меню' : 'Відкрити меню'}
+            aria-label={isOpen ? t.closeMenu : t.openMenu}
             aria-expanded={isOpen}
           >
             <span className="relative block h-3 w-5">
@@ -166,6 +209,13 @@ export default function Navbar() {
             </li>
           ))}
         </ul>
+        <Link
+          {...languageSwitch}
+          onClick={() => setIsOpen(false)}
+          className="mt-6 self-start rounded-full border border-white/30 px-5 py-2 text-lg font-semibold"
+        >
+          {t.switchLabel}
+        </Link>
         <a
           href={`tel:${PHONE}`}
           onClick={() => setIsOpen(false)}

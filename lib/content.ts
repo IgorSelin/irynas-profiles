@@ -70,6 +70,46 @@ export const getTours = cache(async (): Promise<Tour[]> => {
     }));
 });
 
+// cspell:disable
+const POLISH_LANGUAGES: Record<string, string> = {
+  українська: 'ukraiński',
+  польська: 'polski',
+  англійська: 'angielski',
+};
+// cspell:enable
+
+function polishLanguages(languages: readonly string[]) {
+  return languages
+    .flatMap((value) => value.toLowerCase().split(/[\s,]+/))
+    .map((word) => POLISH_LANGUAGES[word])
+    .filter((word): word is string => Boolean(word));
+}
+
+// Tours with a Polish title and description in Keystatic; the rest stay Ukrainian-only.
+export const getPolishTours = cache(async (): Promise<Tour[]> => {
+  const entries = await reader.collections.tours.all();
+
+  return entries
+    .filter(({ entry }) => entry.pl.title.trim() && entry.pl.description.trim())
+    .sort((a, b) => {
+      const order = (a.entry.order ?? 0) - (b.entry.order ?? 0);
+      return order || a.entry.pl.title.localeCompare(b.entry.pl.title, 'pl');
+    })
+    .map(({ slug, entry }) => ({
+      id: entry.reviewsId || slug,
+      slug,
+      title: entry.pl.title,
+      description: entry.pl.description,
+      duration: entry.pl.duration || entry.duration,
+      image: entry.image,
+      price: entry.pl.price || undefined,
+      languages: polishLanguages(entry.languages),
+      highlights: [...entry.pl.highlights],
+      type: entry.type === 'none' ? undefined : entry.type,
+      tags: [...entry.pl.tags],
+    }));
+});
+
 export type MarketingSettings = {
   metaPixelId?: string;
   tiktokPixelId?: string;

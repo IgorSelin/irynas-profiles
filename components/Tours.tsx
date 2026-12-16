@@ -5,23 +5,74 @@ import Link from 'next/link';
 import { useState, useMemo } from 'react';
 import { Tour } from '@/lib/types';
 import { ClockIcon, PhoneIcon, PHONE } from './icons';
+import { localePath, type Lang } from '@/lib/i18n';
 
-const typeLabels: Record<NonNullable<Tour['type']>, string> = {
-  both: 'Індивідуальні та корпоративні',
-  corporate: 'Для корпоративних груп',
-  individual: 'Індивідуальні',
+const TEXT = {
+  uk: {
+    types: {
+      both: 'Індивідуальні та корпоративні',
+      corporate: 'Для корпоративних груп',
+      individual: 'Індивідуальні',
+    },
+    currency: 'грн',
+    details: 'Детальніше',
+    book: 'Замовити',
+    title: 'Доступні екскурсії',
+    intro:
+      'Оберіть екскурсію, яка вас найбільше цікавить: від прогулянок історичним центром до виїздів у замки, Карпати та Польщу.',
+    searchLabel: 'Пошук екскурсії',
+    searchPlaceholder: 'Пошук за назвою, описом або темою',
+    clearSearch: 'Очистити пошук',
+    allTours: 'Всі екскурсії',
+    lessTags: 'Згорнути теми',
+    allTags: 'Усі теми',
+    listTitle: 'Популярні екскурсії по Львову',
+    found: 'Знайдено',
+    showAll: 'Показати всі екскурсії',
+    nothingFound: (query: string) => `За запитом «${query}» екскурсій немає`,
+    nothingFoundHint: 'Спробуйте інше слово або подивіться всі маршрути.',
+  },
+  // cspell:disable
+  pl: {
+    types: {
+      both: 'Indywidualne i firmowe',
+      corporate: 'Dla grup firmowych',
+      individual: 'Indywidualne',
+    },
+    currency: 'UAH',
+    details: 'Szczegóły',
+    book: 'Zarezerwuj',
+    title: 'Wycieczki po Lwowie po polsku',
+    intro:
+      'Wybierzcie wycieczkę, która najbardziej Was ciekawi: od spacerów po historycznym centrum po wyjazdy do zamków, w Karpaty i do Polski.',
+    searchLabel: 'Szukaj wycieczki',
+    searchPlaceholder: 'Szukaj po nazwie, opisie lub temacie',
+    clearSearch: 'Wyczyść wyszukiwanie',
+    allTours: 'Wszystkie wycieczki',
+    lessTags: 'Zwiń tematy',
+    allTags: 'Wszystkie tematy',
+    listTitle: 'Popularne wycieczki po Lwowie',
+    found: 'Znaleziono',
+    showAll: 'Pokaż wszystkie wycieczki',
+    nothingFound: (query: string) => `Brak wycieczek dla zapytania „${query}”`,
+    nothingFoundHint: 'Spróbujcie innego słowa albo zobaczcie wszystkie trasy.',
+  },
+  // cspell:enable
 };
 
 const TOP_TAGS = 10;
 
 // Some tours store a bare number as the price; the rest are written out in full
-const formatPrice = (price: string) => (/^\d+$/.test(price.trim()) ? `${price.trim()} грн` : price);
+const formatPrice = (price: string, currency: string) =>
+  /^\d+$/.test(price.trim()) ? `${price.trim()} ${currency}` : price;
 
-function TourCard({ tour, hidden }: { tour: Tour; hidden: boolean }) {
+function TourCard({ tour, hidden, lang }: { tour: Tour; hidden: boolean; lang: Lang }) {
+  const t = TEXT[lang];
+  const href = localePath(lang, `/tours/${tour.slug}`);
   return (
     <article className={`group flex flex-col ${hidden ? 'hidden' : ''}`}>
       <Link
-        href={`/tours/${tour.slug}`}
+        href={href}
         target="_blank"
         className="relative block aspect-[4/3] overflow-hidden rounded-[22px] bg-stone"
         tabIndex={-1}
@@ -55,11 +106,11 @@ function TourCard({ tour, hidden }: { tour: Tour; hidden: boolean }) {
             <ClockIcon />
             {tour.duration}
           </span>
-          {tour.price && <span className="font-semibold text-azure-700">{formatPrice(tour.price)}</span>}
+          {tour.price && <span className="font-semibold text-azure-700">{formatPrice(tour.price, t.currency)}</span>}
         </div>
 
         <h3 className="font-display text-xl font-medium leading-snug tracking-tight text-night">
-          <Link href={`/tours/${tour.slug}`} target="_blank" className="transition-colors hover:text-azure-700">
+          <Link href={href} target="_blank" className="transition-colors hover:text-azure-700">
             {tour.title}
           </Link>
         </h3>
@@ -67,7 +118,7 @@ function TourCard({ tour, hidden }: { tour: Tour; hidden: boolean }) {
 
         {(tour.type || (tour.languages && tour.languages.length > 0)) && (
           <div className="mt-4 flex flex-wrap gap-2 text-xs text-ink/70">
-            {tour.type && <span className="rounded-full border border-ink/10 px-3 py-1">{typeLabels[tour.type]}</span>}
+            {tour.type && <span className="rounded-full border border-ink/10 px-3 py-1">{t.types[tour.type]}</span>}
             {tour.languages && tour.languages.length > 0 && (
               <span className="rounded-full border border-ink/10 px-3 py-1">{tour.languages.join(' / ')}</span>
             )}
@@ -76,18 +127,18 @@ function TourCard({ tour, hidden }: { tour: Tour; hidden: boolean }) {
 
         <div className="mt-auto flex gap-2 pt-6">
           <Link
-            href={`/tours/${tour.slug}`}
+            href={href}
             target="_blank"
             className="flex flex-1 items-center justify-center rounded-full bg-night py-3 font-semibold text-white transition-colors hover:bg-azure-800"
           >
-            Детальніше
+            {t.details}
           </Link>
           <a
             href={`tel:${PHONE}`}
             className="inline-flex items-center gap-2 rounded-full border border-ink/15 px-5 py-3 font-semibold text-night transition-colors hover:border-night"
           >
             <PhoneIcon className="h-4 w-4" />
-            Замовити
+            {t.book}
           </a>
         </div>
       </div>
@@ -100,11 +151,14 @@ export default function Tours({
   tours,
   initialCount,
   isPageTitle,
+  lang = 'uk',
 }: {
   tours: Tour[];
   initialCount?: number;
   isPageTitle?: boolean;
+  lang?: Lang;
 }) {
+  const t = TEXT[lang];
   const Heading = isPageTitle ? 'h1' : 'h2';
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
@@ -118,8 +172,8 @@ export default function Tours({
     tours.forEach((tour) => {
       tour.tags?.forEach((tag) => counts.set(tag, (counts.get(tag) || 0) + 1));
     });
-    return Array.from(counts.keys()).sort((a, b) => counts.get(b)! - counts.get(a)! || a.localeCompare(b, 'uk'));
-  }, [tours]);
+    return Array.from(counts.keys()).sort((a, b) => counts.get(b)! - counts.get(a)! || a.localeCompare(b, lang));
+  }, [tours, lang]);
   const visibleTags = showAllTags ? allTags : allTags.filter((tag, i) => i < TOP_TAGS || tag === selectedTag);
 
   const filteredTours = useMemo(() => {
@@ -129,7 +183,7 @@ export default function Tours({
         tour.title.toLowerCase().includes(query) ||
         tour.description.toLowerCase().includes(query) ||
         tour.highlights?.some((h) => h.toLowerCase().includes(query)) ||
-        tour.tags?.some((t) => t.toLowerCase().includes(query));
+        tour.tags?.some((tag) => tag.toLowerCase().includes(query));
 
       const matchesTag = !selectedTag || tour.tags?.includes(selectedTag);
 
@@ -152,21 +206,18 @@ export default function Tours({
         <div className="mb-10 grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <Heading className="text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.05] text-night">
-              Доступні екскурсії
+              {t.title}
             </Heading>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink/70">
-              Оберіть екскурсію, яка вас найбільше цікавить: від прогулянок історичним центром до виїздів у замки,
-              Карпати та Польщу.
-            </p>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink/70">{t.intro}</p>
           </div>
           <div className="relative lg:col-span-5">
             <label htmlFor="tour-search" className="sr-only">
-              Пошук екскурсії
+              {t.searchLabel}
             </label>
             <input
               id="tour-search"
               type="search"
-              placeholder="Пошук за назвою, описом або темою"
+              placeholder={t.searchPlaceholder}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full rounded-full border border-transparent bg-stone py-4 pl-12 pr-12 text-base text-ink transition-colors placeholder:text-ink/65 focus:border-azure-400 focus:bg-white focus:outline-none"
@@ -189,7 +240,7 @@ export default function Tours({
               <button
                 onClick={() => setSearchQuery('')}
                 className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-ink/65 hover:bg-white hover:text-night"
-                aria-label="Очистити пошук"
+                aria-label={t.clearSearch}
               >
                 <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -201,7 +252,7 @@ export default function Tours({
 
         <div className="scrollbar-hide -mx-4 mb-12 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
           <button onClick={() => setSelectedTag(null)} className={chipClass(!selectedTag)}>
-            Всі екскурсії
+            {t.allTours}
           </button>
           {visibleTags.map((tag) => (
             <button
@@ -219,19 +270,21 @@ export default function Tours({
               className="whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold text-azure-700 underline-offset-4 hover:underline"
               aria-expanded={showAllTags}
             >
-              {showAllTags ? 'Згорнути теми' : `Усі теми (${allTags.length})`}
+              {showAllTags ? t.lessTags : `${t.allTags} (${allTags.length})`}
             </button>
           )}
         </div>
 
         <div className="mb-6 flex items-baseline justify-between gap-4 border-b border-ink/10 pb-4">
-          <h3 className="font-medium text-night">Популярні екскурсії по Львову</h3>
-          <span className="text-sm text-ink/65">Знайдено: {filteredTours.length}</span>
+          <h3 className="font-medium text-night">{t.listTitle}</h3>
+          <span className="text-sm text-ink/65">
+            {t.found}: {filteredTours.length}
+          </span>
         </div>
 
         <div className="grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
           {filteredTours.map((tour, index) => (
-            <TourCard key={tour.id} tour={tour} hidden={collapsed && index >= initialCount!} />
+            <TourCard key={tour.id} tour={tour} hidden={collapsed && index >= initialCount!} lang={lang} />
           ))}
         </div>
 
@@ -241,15 +294,15 @@ export default function Tours({
               onClick={() => setExpanded(true)}
               className="rounded-full border border-night px-8 py-4 font-semibold text-night transition-colors hover:bg-night hover:text-white"
             >
-              Показати всі екскурсії ({filteredTours.length})
+              {t.showAll} ({filteredTours.length})
             </button>
           </div>
         )}
 
         {filteredTours.length === 0 && (
           <div className="rounded-[28px] bg-stone px-6 py-16 text-center">
-            <p className="text-xl font-medium text-night">За запитом «{searchQuery || selectedTag}» екскурсій немає</p>
-            <p className="mt-2 text-ink/65">Спробуйте інше слово або подивіться всі маршрути.</p>
+            <p className="text-xl font-medium text-night">{t.nothingFound(searchQuery || selectedTag || '')}</p>
+            <p className="mt-2 text-ink/65">{t.nothingFoundHint}</p>
             <button
               onClick={() => {
                 setSearchQuery('');
@@ -257,7 +310,7 @@ export default function Tours({
               }}
               className="mt-6 rounded-full bg-night px-6 py-3 font-semibold text-white hover:bg-azure-800"
             >
-              Показати всі екскурсії
+              {t.showAll}
             </button>
           </div>
         )}

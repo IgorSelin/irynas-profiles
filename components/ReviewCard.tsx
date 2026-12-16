@@ -1,22 +1,31 @@
 import { Review } from '@/lib/types';
 import { Monogram, StarIcon } from './icons';
+import type { Lang } from '@/lib/i18n';
 
 interface ReviewCardProps {
   review: Review;
   index: number;
+  lang?: Lang;
 }
 
-const formatDate = (dateString: string) =>
-  new Date(dateString).toLocaleDateString('uk-UA', {
+const TEXT = {
+  uk: { locale: 'uk-UA', rating: 'Оцінка', of: 'з', reply: 'Відповідь Ірини Красіцької' },
+  // cspell:disable-next-line
+  pl: { locale: 'pl-PL', rating: 'Ocena', of: 'na', reply: 'Odpowiedź Iryny Krasickiej' },
+};
+
+const formatDate = (dateString: string, locale: string) =>
+  new Date(dateString).toLocaleDateString(locale, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
   });
 
-export default function ReviewCard({ review }: ReviewCardProps) {
+export default function ReviewCard({ review, lang = 'uk' }: ReviewCardProps) {
+  const t = TEXT[lang];
   return (
     <figure className="mb-6 break-inside-avoid rounded-[22px] bg-stone p-6 sm:p-7">
-      <div className="mb-4 flex gap-0.5" role="img" aria-label={`Оцінка ${review.rating} з 5`}>
+      <div className="mb-4 flex gap-0.5" role="img" aria-label={`${t.rating} ${review.rating} ${t.of} 5`}>
         {Array.from({ length: 5 }).map((_, i) => (
           <StarIcon key={i} className={`h-4 w-4 ${i < review.rating ? 'text-gold-600' : 'text-ink/15'}`} />
         ))}
@@ -31,7 +40,7 @@ export default function ReviewCard({ review }: ReviewCardProps) {
         </span>
         <span className="flex flex-col">
           <span className="font-semibold text-night">{review.name}</span>
-          <span className="text-sm text-ink/65">{formatDate(review.date)}</span>
+          <span className="text-sm text-ink/65">{formatDate(review.date, t.locale)}</span>
         </span>
       </figcaption>
       {review.reply && (
@@ -39,8 +48,8 @@ export default function ReviewCard({ review }: ReviewCardProps) {
           <div className="mb-3 flex items-center gap-3">
             <Monogram className="h-8 w-8" />
             <span className="flex flex-col">
-              <span className="text-sm font-semibold text-night">Відповідь Ірини Красіцької</span>
-              <span className="text-xs text-ink/65">{formatDate(review.reply.date)}</span>
+              <span className="text-sm font-semibold text-night">{t.reply}</span>
+              <span className="text-xs text-ink/65">{formatDate(review.reply.date, t.locale)}</span>
             </span>
           </div>
           <p className="whitespace-pre-line leading-relaxed text-ink/75">{review.reply.text}</p>
