@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { gsap, useGSAP, MOTION_OK } from '@/lib/gsap';
 import { PhoneIcon, PHONE } from './icons';
 import type { Lang } from '@/lib/i18n';
+import { SITE_URL } from '@/lib/site';
 
 const TEXT = {
   uk: {
@@ -35,7 +36,7 @@ const TEXT = {
 
 export default function Hero({ lang = 'uk' }: { lang?: Lang }) {
   const t = TEXT[lang];
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com';
+  const baseUrl = SITE_URL;
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 

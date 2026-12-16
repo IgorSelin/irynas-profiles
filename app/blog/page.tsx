@@ -5,8 +5,9 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { getBlogPosts } from '@/lib/content';
+import { SITE_URL } from '@/lib/site';
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com';
+const baseUrl = SITE_URL;
 
 export const metadata: Metadata = {
   title: 'Блог про Львів | Історія, легенди, архітектура | Ірина Красіцька',

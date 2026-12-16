@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { SITE_URL } from '@/lib/site';
 
 interface BreadcrumbItem {
   label: string;
@@ -58,7 +59,7 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
       '@type': 'ListItem',
       position: index + 1,
       name: item.label,
-      item: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com'}${item.href}`,
+      item: `${SITE_URL}${item.href}`,
     })),
   };
 

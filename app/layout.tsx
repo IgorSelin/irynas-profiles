@@ -3,6 +3,7 @@ import { Onest, Unbounded } from 'next/font/google';
 import './globals.css';
 import TrackingScripts from '@/components/TrackingScripts';
 import { getMarketingSettings } from '@/lib/content';
+import { SITE_URL } from '@/lib/site';
 
 const onest = Onest({ subsets: ['latin', 'cyrillic'], variable: '--font-sans', display: 'swap' });
 const unbounded = Unbounded({ subsets: ['latin', 'cyrillic'], variable: '--font-display', display: 'swap' });
@@ -52,13 +53,13 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com',
+    canonical: SITE_URL,
     languages: {
-      'uk-UA': process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com',
-      uk: process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com',
+      'uk-UA': SITE_URL,
+      uk: SITE_URL,
     },
     types: {
-      'application/rss+xml': `${process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com'}/feed.xml`,
+      'application/rss+xml': `${SITE_URL}/feed.xml`,
     },
   },
   verification: {
@@ -91,12 +92,7 @@ export default async function RootLayout({
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
         <link rel="manifest" href="/site.webmanifest" />
-        <link
-          rel="alternate"
-          type="application/rss+xml"
-          title="RSS Feed"
-          href={`${process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com'}/feed.xml`}
-        />
+        <link rel="alternate" type="application/rss+xml" title="RSS Feed" href={`${SITE_URL}/feed.xml`} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -106,8 +102,8 @@ export default async function RootLayout({
               name: 'Ірина Красіцька - Екскурсовод у Львові',
               description:
                 'Професійний екскурсовод у Львові Ірина Красіцька. Авторські екскурсії по історичному центру Львова, легенди, архітектура, кавовий Львів.',
-              url: process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com',
-              image: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com'}/images/guide-photo.webp`,
+              url: SITE_URL,
+              image: `${SITE_URL}/images/guide-photo.webp`,
               address: {
                 '@type': 'PostalAddress',
                 addressLocality: 'Львів',
@@ -135,7 +131,7 @@ export default async function RootLayout({
                   price: '200',
                   priceCurrency: 'UAH',
                   availability: 'https://schema.org/InStock',
-                  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com',
+                  url: SITE_URL,
                 },
               ],
             }),
@@ -149,8 +145,8 @@ export default async function RootLayout({
               '@type': 'Person',
               name: 'Ірина Красіцька',
               jobTitle: 'Екскурсовод у Львові',
-              image: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com'}/images/guide-photo.webp`,
-              url: process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com',
+              image: `${SITE_URL}/images/guide-photo.webp`,
+              url: SITE_URL,
               address: {
                 '@type': 'PostalAddress',
                 addressLocality: 'Львів',

@@ -3,8 +3,9 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import Contact from '@/components/Contact';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import { SITE_URL } from '@/lib/site';
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com';
+const baseUrl = SITE_URL;
 
 export const metadata: Metadata = {
   title: 'Контакти | Ірина Красіцька | Екскурсовод у Львові',
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com';
+  const baseUrl = SITE_URL;
 
   const localBusinessSchema = {
     '@context': 'https://schema.org',

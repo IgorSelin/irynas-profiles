@@ -7,6 +7,7 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import { getTours } from '@/lib/content';
 import { getReviews } from '@/lib/serverReviews';
 import { languageAlternates } from '@/lib/i18n';
+import { SITE_URL } from '@/lib/site';
 
 // Re-render hourly so new reviews and replies reach the HTML that crawlers read
 export const revalidate = 3600;
@@ -23,7 +24,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   const tour = await getTour(params.id);
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com';
+  const baseUrl = SITE_URL;
 
   if (!tour) {
     return {
@@ -69,7 +70,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
 
 export default async function TourPage({ params }: { params: { id: string } }) {
   const tour = await getTour(params.id);
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com';
+  const baseUrl = SITE_URL;
 
   if (!tour) {
     notFound();
