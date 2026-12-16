@@ -8,10 +8,8 @@ const onest = Onest({ subsets: ['latin', 'cyrillic'], variable: '--font-sans', d
 const unbounded = Unbounded({ subsets: ['latin', 'cyrillic'], variable: '--font-display', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: {
-    default: 'Екскурсовод Львів | Ірина Красіцька | Професійні екскурсії',
-    template: '%s | Ірина Красіцька',
-  },
+  // No title template: every page's own title already names Ірина Красіцька, so a template doubled it
+  title: 'Екскурсовод Львів | Ірина Красіцька | Професійні екскурсії',
   description:
     'Професійний екскурсовод у Львові Ірина Красіцька. Авторські екскурсії по історичному центру Львова, легенди, архітектура, кавовий Львів. Індивідуальні та групові тури від 200 грн. Замовити екскурсію зараз!',
   keywords:
