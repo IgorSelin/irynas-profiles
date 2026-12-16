@@ -77,7 +77,7 @@ export default function ContactPage() {
               ]}
             />
           </div>
-          <Contact />
+          <Contact isPageTitle />
         </div>
         <Footer />
       </main>

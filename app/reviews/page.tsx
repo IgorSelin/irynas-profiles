@@ -41,7 +41,7 @@ export default async function ReviewsPage() {
     <main className="min-h-screen">
       <Navbar />
       <div className="pt-20">
-        <Reviews initialReviews={reviews} />
+        <Reviews initialReviews={reviews} isPageTitle />
       </div>
       <Footer />
     </main>

@@ -1,12 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 interface ReviewFormData {
   name: string;
   text: string;
   rating: number;
+  // Hidden from people; bots that fill every field fill this one too
+  website: string;
 }
 
 export default function ReviewForm({ onSuccess, tourId }: { onSuccess?: () => void; tourId?: string }) {
@@ -23,6 +25,12 @@ export default function ReviewForm({ onSuccess, tourId }: { onSuccess?: () => vo
     reset,
   } = useForm<ReviewFormData>();
 
+  // When the form appeared, so the server can tell a person from a bot that submits instantly
+  const openedAt = useRef(0);
+  useEffect(() => {
+    openedAt.current = Date.now();
+  }, []);
+
   const onSubmit = async (data: ReviewFormData) => {
     setIsSubmitting(true);
     setSubmitStatus({ type: null, message: '' });
@@ -35,6 +43,7 @@ export default function ReviewForm({ onSuccess, tourId }: { onSuccess?: () => vo
         },
         body: JSON.stringify({
           ...data,
+          fillMs: Date.now() - openedAt.current,
           ...(tourId && { tourId }),
         }),
       });
@@ -47,6 +56,7 @@ export default function ReviewForm({ onSuccess, tourId }: { onSuccess?: () => vo
           message: 'Дякуємо за ваш відгук! Він опублікований.',
         });
         reset();
+        openedAt.current = Date.now();
         setTimeout(() => {
           if (onSuccess) onSuccess();
         }, 500);
@@ -71,6 +81,10 @@ export default function ReviewForm({ onSuccess, tourId }: { onSuccess?: () => vo
       <h3 className="mb-8 font-display text-2xl font-medium tracking-tight text-night">Залишити відгук</h3>
 
       <div className="space-y-4">
+        <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+          <label htmlFor="website">Не заповнюйте це поле</label>
+          <input type="text" id="website" tabIndex={-1} autoComplete="off" {...register('website')} />
+        </div>
         <div>
           <label htmlFor="name" className="mb-2 block text-sm font-medium text-ink/80">
             Ваше ім'я *

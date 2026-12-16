@@ -5,6 +5,10 @@ import { collection, addDoc } from 'firebase/firestore';
 import { fetchReviewData, selectReviews } from '@/lib/reviews';
 import { REVIEWS_CACHE_TAG } from '@/lib/serverReviews';
 
+// A person needs more than a few seconds to pick a rating and write a review
+const MIN_FILL_MS = 3000;
+const LINK_PATTERN = /(https?:\/\/|www\.)/i;
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
@@ -37,7 +41,13 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { name, text, rating, tourId } = body;
+    const { name, text, rating, tourId, website, fillMs } = body;
+
+    // Bot traps: `website` is a hidden field people never see, and `fillMs` is how long the form was open.
+    // Bots get the usual success answer, so they don't learn to work around it, but nothing is saved.
+    if (website || typeof fillMs !== 'number' || fillMs < MIN_FILL_MS) {
+      return NextResponse.json({ success: true, message: 'Review submitted successfully' });
+    }
 
     // Validation
     if (!name || !text || !rating) {
@@ -50,6 +60,11 @@ export async function POST(request: NextRequest) {
 
     if (text.length < 10 || text.length > 1000) {
       return NextResponse.json({ error: 'Review text must be between 10 and 1000 characters' }, { status: 400 });
+    }
+
+    // Spam reviews advertise something; real guests have no reason to post links
+    if (LINK_PATTERN.test(name) || LINK_PATTERN.test(text)) {
+      return NextResponse.json({ error: 'Посилання у відгуках не дозволені.' }, { status: 400 });
     }
 
     const reviewsRef = collection(db, 'reviews');
