@@ -95,7 +95,17 @@ function TourCard({ tour, hidden }: { tour: Tour; hidden: boolean }) {
   );
 }
 
-export default function Tours({ tours, initialCount }: { tours: Tour[]; initialCount?: number }) {
+// isPageTitle: on /tours the section heading is the page's main heading (h1); on the home page the hero has it
+export default function Tours({
+  tours,
+  initialCount,
+  isPageTitle,
+}: {
+  tours: Tour[];
+  initialCount?: number;
+  isPageTitle?: boolean;
+}) {
+  const Heading = isPageTitle ? 'h1' : 'h2';
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -141,9 +151,9 @@ export default function Tours({ tours, initialCount }: { tours: Tour[]; initialC
       <div className="container mx-auto px-4 md:px-6">
         <div className="mb-10 grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
-            <h2 className="text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.05] text-night">
+            <Heading className="text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.05] text-night">
               Доступні екскурсії
-            </h2>
+            </Heading>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink/70">
               Оберіть екскурсію, яка вас найбільше цікавить: від прогулянок історичним центром до виїздів у замки,
               Карпати та Польщу.

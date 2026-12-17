@@ -11,9 +11,12 @@ interface ReviewsProps {
   // Server-rendered list (may be up to an hour old); refreshed from the API after mount
   initialReviews: Review[];
   limit?: number;
+  // On its own page the section heading is the page's main heading (h1); on the home page the hero has it
+  isPageTitle?: boolean;
 }
 
-export default function Reviews({ initialReviews, limit }: ReviewsProps) {
+export default function Reviews({ initialReviews, limit, isPageTitle }: ReviewsProps) {
+  const Heading = isPageTitle ? 'h1' : 'h2';
   const [reviews, setReviews] = useState<Review[]>(initialReviews);
 
   const fetchReviews = async () => {
@@ -64,9 +67,9 @@ export default function Reviews({ initialReviews, limit }: ReviewsProps) {
         <div className="container mx-auto px-4 md:px-6">
           <div className="mb-14 grid gap-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-8">
-              <h2 className="text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.05] text-night">
+              <Heading className="text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.05] text-night">
                 Відгуки про Ірину Красіцьку
-              </h2>
+              </Heading>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink/70">Що кажуть гості про екскурсії</p>
             </div>
             {totalReviews > 0 && (

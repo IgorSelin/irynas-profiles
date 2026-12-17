@@ -6,12 +6,14 @@ const messengers = [
   { label: EMAIL, href: `mailto:${EMAIL}` },
 ];
 
-export default function Contact() {
+// isPageTitle: on /contact the section heading is the page's main heading (h1); on the home page the hero has it
+export default function Contact({ isPageTitle }: { isPageTitle?: boolean }) {
+  const Heading = isPageTitle ? 'h1' : 'h2';
   return (
     <section id="contact" data-nav-dark className="bg-night py-24 text-white md:py-32">
       <div className="container mx-auto grid gap-14 px-4 md:px-6 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-7">
-          <h2 className="text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.05]">Контакти</h2>
+          <Heading className="text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.05]">Контакти</Heading>
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/70">
             Щоб замовити екскурсію, подзвоніть або напишіть. Обговоримо дату, маршрут і ваші побажання, зазвичай
             відповідаю протягом кількох годин.

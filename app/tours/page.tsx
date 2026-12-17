@@ -40,7 +40,7 @@ export default async function ToursPage() {
     <main className="min-h-screen">
       <Navbar />
       <div className="pt-16 md:pt-20">
-        <Tours tours={tours} />
+        <Tours tours={tours} isPageTitle />
       </div>
       <Footer />
     </main>

@@ -1,22 +1,25 @@
+import { getReviews } from '@/lib/serverReviews';
 import { MetadataRoute } from 'next';
 import { getBlogPosts, getTours } from '@/lib/content';
 import { SITE_URL } from '@/lib/site';
 
+// Rebuilt hourly, like the review cache, so a new review or reply shows up here without a redeploy
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL;
 
-  const lastMainPageUpdate = new Date('2026-01-16');
-  const lastToursPageUpdate = new Date('2026-01-16');
-  const lastToursUpdate = new Date('2026-01-16');
-  const lastGalleryUpdate = new Date('2026-01-16');
-  const lastBlogUpdate = new Date('2026-01-16');
-  const lastReviewsUpdate = new Date();
+  const [tours, blogPosts, siteReviews] = await Promise.all([getTours(), getBlogPosts(), getReviews()]);
+  const tourReviews = await Promise.all(tours.map((tour) => getReviews(tour.id)));
 
-  const [tours, blogPosts] = await Promise.all([getTours(), getBlogPosts()]);
+  // Only real dates: when a page's own content last changed (a review, a reply, a post). Pages whose
+  // content has no date get none, since a made-up date teaches search engines to ignore all dates.
+  const latestReviewDate = newestDate(siteReviews.flatMap((review) => [review.date, review.reply?.date]));
+  const latestPostDate = newestDate(blogPosts.map((post) => post.date));
 
-  const tourPages = tours.map((tour) => ({
+  const tourPages = tours.map((tour, index) => ({
     url: `${baseUrl}/tours/${tour.slug}`,
-    lastModified: lastToursUpdate,
+    ...lastModified(newestDate(tourReviews[index].flatMap((review) => [review.date, review.reply?.date]))),
     changeFrequency: 'monthly' as const,
     priority: 0.7,
   }));
@@ -31,49 +34,44 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     {
       url: baseUrl,
-      lastModified: lastMainPageUpdate,
+      ...lastModified(latestReviewDate),
       changeFrequency: 'weekly',
       priority: 1.0,
     },
     {
       url: `${baseUrl}/tours`,
-      lastModified: lastToursPageUpdate,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
       url: `${baseUrl}/gallery`,
-      lastModified: lastGalleryUpdate,
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/reviews`,
-      lastModified: lastReviewsUpdate,
+      ...lastModified(latestReviewDate),
       changeFrequency: 'daily',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/contact`,
-      lastModified: lastMainPageUpdate,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
       url: `${baseUrl}/blog`,
-      lastModified: lastBlogUpdate,
+      ...lastModified(latestPostDate),
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/lviv-center`,
-      lastModified: lastToursUpdate,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
       url: `${baseUrl}/old-town`,
-      lastModified: lastToursUpdate,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
@@ -81,3 +79,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...tourPages,
   ];
 }
+
+function newestDate(dates: (string | undefined)[]): Date | undefined {
+  const times = dates.map((date) => (date ? Date.parse(date) : NaN)).filter((time) => !Number.isNaN(time));
+  return times.length ? new Date(Math.max(...times)) : undefined;
+}
+
+const lastModified = (date: Date | undefined) => (date ? { lastModified: date } : {});
