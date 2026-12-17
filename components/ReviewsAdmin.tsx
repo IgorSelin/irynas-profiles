@@ -3,12 +3,12 @@
 import { useEffect, useState } from 'react';
 import { FirebaseError } from 'firebase/app';
 import { GoogleAuthProvider, User, getAuth, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
-import { deleteDoc, doc, setDoc } from 'firebase/firestore';
+import { deleteDoc, deleteField, doc, setDoc } from 'firebase/firestore';
 import ReviewCard from './ReviewCard';
 import { app, db } from '@/lib/firebase';
 import { REPLIES_COLLECTION, fetchReviewData, withReplies } from '@/lib/reviews';
 import { staticReviews } from '@/lib/staticReviews';
-import { Review, ReviewReply } from '@/lib/types';
+import { Review } from '@/lib/types';
 
 const MAX_REPLY_LENGTH = 2000;
 
@@ -63,8 +63,8 @@ export default function ReviewsAdmin({ tourTitles }: { tourTitles: Record<string
     }
   };
 
-  const updateReply = (id: string, reply: ReviewReply | undefined) =>
-    setReviews((current) => current?.map((review) => (review.id === id ? { ...review, reply } : review)) ?? null);
+  const updateReview = (id: string, changes: Partial<Review>) =>
+    setReviews((current) => current?.map((review) => (review.id === id ? { ...review, ...changes } : review)) ?? null);
 
   if (user === undefined) {
     return <AdminLayout>Завантаження...</AdminLayout>;
@@ -85,8 +85,9 @@ export default function ReviewsAdmin({ tourTitles }: { tourTitles: Record<string
     );
   }
 
-  const unansweredCount = reviews?.filter((review) => !review.reply).length ?? 0;
-  const shownReviews = onlyUnanswered ? reviews?.filter((review) => !review.reply) : reviews;
+  const isUnanswered = (review: Review) => !review.reply && !review.hidden;
+  const unansweredCount = reviews?.filter(isUnanswered).length ?? 0;
+  const shownReviews = onlyUnanswered ? reviews?.filter(isUnanswered) : reviews;
 
   return (
     <AdminLayout>
@@ -111,7 +112,7 @@ export default function ReviewsAdmin({ tourTitles }: { tourTitles: Record<string
               onChange={(event) => setOnlyUnanswered(event.target.checked)}
               className="h-4 w-4 accent-azure-600"
             />
-            Лише без відповіді ({unansweredCount} з {reviews.length})
+            Лише без відповіді ({unansweredCount} з {reviews.filter((review) => !review.hidden).length})
           </label>
 
           <div className="space-y-8">
@@ -119,9 +120,14 @@ export default function ReviewsAdmin({ tourTitles }: { tourTitles: Record<string
               <div key={review.id}>
                 <p className="mb-2 text-sm font-medium text-azure-700">
                   {review.tourId ? tourTitles[review.tourId] || 'Екскурсія' : 'Загальний відгук'}
+                  {review.hidden && (
+                    <span className="ml-3 text-red-600">Видалено з сайту, відвідувачі його не бачать</span>
+                  )}
                 </p>
-                <ReviewCard review={review} index={index} />
-                <ReplyEditor review={review} onChange={(reply) => updateReply(review.id!, reply)} />
+                <div className={review.hidden ? 'opacity-50' : undefined}>
+                  <ReviewCard review={review} index={index} />
+                </div>
+                <ReviewControls review={review} onChange={(changes) => updateReview(review.id!, changes)} />
               </div>
             ))}
           </div>
@@ -142,7 +148,7 @@ function AdminLayout({ children }: { children: React.ReactNode }) {
   );
 }
 
-function ReplyEditor({ review, onChange }: { review: Review; onChange: (reply: ReviewReply | undefined) => void }) {
+function ReviewControls({ review, onChange }: { review: Review; onChange: (changes: Partial<Review>) => void }) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const [isSaving, setIsSaving] = useState(false);
@@ -164,24 +170,53 @@ function ReplyEditor({ review, onChange }: { review: Review; onChange: (reply: R
     }
   };
 
+  // The reply and the hidden flag share one doc: merge writes keep the other field intact
   const save = () =>
     run(async () => {
       const reply = { text: draft.trim(), date: new Date().toISOString() };
-      await setDoc(replyRef, reply);
-      onChange(reply);
+      await setDoc(replyRef, reply, { merge: true });
+      onChange({ reply });
     });
 
-  const remove = () => {
+  const removeReply = () => {
     if (!confirm('Видалити відповідь із сайту?')) return;
     run(async () => {
-      await deleteDoc(replyRef);
-      onChange(undefined);
+      if (review.hidden) await setDoc(replyRef, { text: deleteField(), date: deleteField() }, { merge: true });
+      else await deleteDoc(replyRef);
+      onChange({ reply: undefined });
     });
   };
 
+  // Hiding keeps the review in Firestore, so a mistake can be undone with «Повернути на сайт»
+  const hide = () => {
+    if (!confirm(`Видалити відгук від «${review.name}» із сайту?\nЙого можна буде повернути тут же.`)) return;
+    run(async () => {
+      await setDoc(replyRef, { hidden: true }, { merge: true });
+      onChange({ hidden: true });
+    });
+  };
+
+  const restore = () =>
+    run(async () => {
+      if (review.reply) await setDoc(replyRef, { hidden: deleteField() }, { merge: true });
+      else await deleteDoc(replyRef);
+      onChange({ hidden: undefined });
+    });
+
+  if (review.hidden) {
+    return (
+      <div className="mt-3 flex flex-wrap gap-6">
+        <button onClick={restore} disabled={isSaving} className="font-semibold text-azure-600 hover:text-azure-700">
+          Повернути на сайт
+        </button>
+        {error && <p className="text-red-600">{error}</p>}
+      </div>
+    );
+  }
+
   if (!isEditing) {
     return (
-      <div className="mt-3 flex gap-6">
+      <div className="mt-3 flex flex-wrap gap-6">
         <button
           onClick={() => {
             setDraft(review.reply?.text ?? '');
@@ -192,10 +227,13 @@ function ReplyEditor({ review, onChange }: { review: Review; onChange: (reply: R
           {review.reply ? 'Редагувати відповідь' : 'Відповісти'}
         </button>
         {review.reply && (
-          <button onClick={remove} disabled={isSaving} className="font-semibold text-red-600 hover:text-red-700">
+          <button onClick={removeReply} disabled={isSaving} className="font-semibold text-red-600 hover:text-red-700">
             Видалити відповідь
           </button>
         )}
+        <button onClick={hide} disabled={isSaving} className="ml-auto font-semibold text-red-600 hover:text-red-700">
+          Видалити відгук
+        </button>
         {error && <p className="text-red-600">{error}</p>}
       </div>
     );
