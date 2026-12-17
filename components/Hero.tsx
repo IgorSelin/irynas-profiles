@@ -117,11 +117,11 @@ export default function Hero({ lang = 'uk' }: { lang?: Lang }) {
           >
             <source src="/videos/lviv_opernyy.webm" type="video/webm" />
           </video>
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/45 via-45% to-black/10 lg:from-black/75 lg:via-black/35 lg:via-35% lg:to-transparent lg:to-70%" />
+          <div className="hero-shade absolute inset-0" />
 
           <div
             data-hero-copy
-            className="hero-scrim relative z-10 mt-auto grid gap-10 p-6 pt-32 text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.45)] sm:p-10 lg:grid-cols-12 lg:items-end lg:gap-12 lg:p-14"
+            className="relative z-10 mt-auto grid gap-10 p-6 pt-32 text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.45)] sm:p-10 lg:grid-cols-12 lg:items-end lg:gap-12 lg:p-14"
           >
             <h1 className="font-semibold leading-[0.98] tracking-[-0.035em] [font-size:clamp(2.6rem,7.4vw,7rem)] lg:col-span-8">
               <span className="block overflow-hidden pb-[0.06em]">
