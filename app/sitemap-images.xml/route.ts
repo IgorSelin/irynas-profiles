@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getBlogPosts, getTours } from '@/lib/content';
+import { SITE_URL } from '@/lib/site';
 
 const staticPhotos = [
   { id: 1, src: '/images/tour-opera.webp', alt: 'Оперний театр' },
@@ -32,7 +33,7 @@ const staticPhotos = [
 ];
 
 export async function GET() {
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com').replace(/\/+$/, '');
+  const baseUrl = SITE_URL;
 
   const imageGroups: Record<
     string,

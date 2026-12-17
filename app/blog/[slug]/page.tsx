@@ -6,8 +6,9 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import Link from 'next/link';
 import Image from 'next/image';
 import { getBlogPost, getBlogPosts } from '@/lib/content';
+import { SITE_URL } from '@/lib/site';
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://krasitskatours.com';
+const baseUrl = SITE_URL;
 
 export async function generateStaticParams() {
   const posts = await getBlogPosts();
