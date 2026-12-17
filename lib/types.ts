@@ -3,6 +3,13 @@ export interface ReviewReply {
   date: string;
 }
 
+// One `reviewReplies` doc per review: Iryna's reply (`text`, `date`) and/or `hidden: true` when she removed it
+export interface ReviewModeration {
+  text?: string;
+  date?: string;
+  hidden?: boolean;
+}
+
 export interface Review {
   id?: string;
   name: string;
@@ -12,6 +19,7 @@ export interface Review {
   approved?: boolean;
   tourId?: string;
   reply?: ReviewReply;
+  hidden?: boolean;
 }
 
 export interface Tour {
