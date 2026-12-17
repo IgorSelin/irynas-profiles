@@ -3,9 +3,39 @@
 import { useEffect, useRef } from 'react';
 import { gsap, useGSAP, MOTION_OK } from '@/lib/gsap';
 import { PhoneIcon, PHONE } from './icons';
+import type { Lang } from '@/lib/i18n';
 import { SITE_URL } from '@/lib/site';
 
-export default function Hero() {
+const TEXT = {
+  uk: {
+    schemaName: 'Екскурсії по Львову з Іриною Красіцькою',
+    schemaDescription:
+      'Професійний екскурсовод у Львові Ірина Красіцька. Авторські екскурсії по історичному центру Львова.',
+    titleStart: 'Екскурсії з',
+    titleName: 'Іриною Красіцькою',
+    subtitle: 'Професійний екскурсовод у Львові',
+    lead: 'Не стандартна екскурсія, а розуміння міста.',
+    body: 'Я показую Львів через деталі, які більшість не помічає, і пояснюю їхній сенс простою мовою. Історія без сухих дат — через людей і сенси.',
+    chooseTour: 'Обрати екскурсію',
+    call: 'Подзвонити',
+  },
+  // cspell:disable
+  pl: {
+    schemaName: 'Wycieczki po Lwowie z Iryną Krasicką',
+    schemaDescription: 'Iryna Krasicka, przewodniczka po Lwowie. Autorskie wycieczki po historycznym centrum Lwowa.',
+    titleStart: 'Lwów z',
+    titleName: 'Iryną Krasicką',
+    subtitle: 'Przewodniczka po Lwowie mówiąca po polsku',
+    lead: 'Nie zwykła wycieczka, ale zrozumienie miasta.',
+    body: 'Pokazuję Lwów przez detale, których większość nie zauważa, i prostym językiem wyjaśniam ich sens. Historia bez suchych dat, opowiedziana przez ludzi i ich losy.',
+    chooseTour: 'Wybierz wycieczkę',
+    call: 'Zadzwoń',
+  },
+  // cspell:enable
+};
+
+export default function Hero({ lang = 'uk' }: { lang?: Lang }) {
+  const t = TEXT[lang];
   const baseUrl = SITE_URL;
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -30,8 +60,9 @@ export default function Hero() {
   const videoSchema = {
     '@context': 'https://schema.org',
     '@type': 'VideoObject',
-    name: 'Екскурсії по Львову з Іриною Красіцькою',
-    description: 'Професійний екскурсовод у Львові Ірина Красіцька. Авторські екскурсії по історичному центру Львова.',
+    name: t.schemaName,
+    description: t.schemaDescription,
+    inLanguage: lang,
     thumbnailUrl: `${baseUrl}/images/guide-photo.webp`,
     uploadDate: '2026-01-11',
     contentUrl: `${baseUrl}/videos/hero-video.mp4`,
@@ -94,33 +125,31 @@ export default function Hero() {
           >
             <h1 className="font-semibold leading-[0.98] tracking-[-0.035em] [font-size:clamp(2.6rem,7.4vw,7rem)] lg:col-span-8">
               <span className="block overflow-hidden pb-[0.06em]">
-                <span className="block animate-line-up [animation-delay:350ms]">Екскурсії з</span>
+                <span className="block animate-line-up [animation-delay:350ms]">{t.titleStart}</span>
               </span>
               <span className="block overflow-hidden pb-[0.06em]">
-                <span className="block animate-line-up [animation-delay:470ms]">Іриною Красіцькою</span>
+                <span className="block animate-line-up [animation-delay:470ms]">{t.titleName}</span>
               </span>
             </h1>
 
             <div className="animate-fade-in [animation-delay:800ms] lg:col-span-4 lg:pb-3">
-              <h2 className="mb-4 text-lg font-medium text-gold-200 md:text-xl">Професійний екскурсовод у Львові</h2>
+              <h2 className="mb-4 text-lg font-medium text-gold-200 md:text-xl">{t.subtitle}</h2>
               <p className="mb-8 max-w-md text-[17px] leading-relaxed text-white/95">
-                <strong className="font-semibold text-white">Не стандартна екскурсія, а розуміння міста.</strong> Я
-                показую Львів через деталі, які більшість не помічає, і пояснюю їхній сенс простою мовою. Історія без
-                сухих дат — через людей і сенси.
+                <strong className="font-semibold text-white">{t.lead}</strong> {t.body}
               </p>
               <div className="flex flex-wrap gap-3 [text-shadow:none]">
                 <a
                   href="#tours"
                   className="inline-flex items-center rounded-full bg-gold-400 px-7 py-4 text-base font-semibold text-night transition-colors hover:bg-gold-300"
                 >
-                  Обрати екскурсію
+                  {t.chooseTour}
                 </a>
                 <a
                   href={`tel:${PHONE}`}
                   className="inline-flex items-center gap-2 rounded-full border border-white/30 px-6 py-4 text-base font-semibold text-white transition-colors hover:bg-white/10"
                 >
                   <PhoneIcon className="h-4 w-4" />
-                  Подзвонити
+                  {t.call}
                 </a>
               </div>
             </div>

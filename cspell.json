@@ -3,6 +3,7 @@
   "language": "en,uk",
   "useGitignore": true,
   "words": [
+    "hreflang",
     "gsap",
     "GSAP",
     "Onest",

@@ -184,6 +184,27 @@ export default config({
           label: 'Технічний ID для відгуків',
           description: 'Не змінюйте. Для нової екскурсії залиште порожнім.',
         }),
+        pl: fields.object(
+          {
+            title: fields.text({ label: 'Назва польською' }),
+            description: fields.text({ label: 'Опис польською', multiline: true }),
+            // cspell:disable-next-line
+            duration: fields.text({ label: 'Тривалість польською', description: 'Наприклад: 2 godziny' }),
+            price: fields.text({ label: 'Ціна польською', description: 'Наприклад: 200 UAH/os.' }),
+            highlights: fields.array(fields.text({ label: 'Пункт' }), {
+              label: 'Що побачите (польською)',
+              itemLabel: (props) => props.value,
+            }),
+            tags: fields.array(fields.text({ label: 'Тег' }), {
+              label: 'Теги польською',
+              itemLabel: (props) => props.value,
+            }),
+          },
+          {
+            label: 'Польська версія',
+            description: 'Якщо назву й опис не заповнено, екскурсії не буде на польській версії сайту.',
+          },
+        ),
       },
     }),
   },

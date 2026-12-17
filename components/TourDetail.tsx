@@ -9,14 +9,83 @@ import { useEffect, useState, useCallback } from 'react';
 import ReviewCard from './ReviewCard';
 import ReviewForm from './ReviewForm';
 import { Review } from '@/lib/types';
+import { localePath, type Lang } from '@/lib/i18n';
 
 interface TourDetailProps {
   tour: Tour;
   // Server-rendered list (may be up to an hour old); refreshed from the API after mount
   initialReviews: Review[];
+  lang?: Lang;
 }
 
-export default function TourDetail({ tour, initialReviews }: TourDetailProps) {
+const TEXT = {
+  uk: {
+    back: 'Назад до всіх екскурсій',
+    duration: 'Тривалість',
+    price: 'Ціна',
+    languages: 'Мови',
+    groupType: 'Тип групи',
+    types: { both: 'Індивідуальна / Корпоративна', corporate: 'Корпоративна', individual: 'Індивідуальна' },
+    highlights: 'Що ви побачите:',
+    bring: 'Що взяти з собою:',
+    bringList: [
+      'Зручне взуття для пішої прогулянки',
+      'Вода (особливо влітку)',
+      'Фотоапарат або телефон для фотографій',
+      'Головний убір та сонцезахисні окуляри (влітку)',
+    ],
+    meeting: 'Як дістатися:',
+    meetingIntro: 'Місце зустрічі обговорюється індивідуально при бронюванні. Зазвичай це центральні точки міста:',
+    meetingPoints: [
+      'Площа Ринок (центр історичного міста)',
+      'Оперний театр (проспект Свободи)',
+      'Ваш готель (для автобусних екскурсій)',
+    ],
+    book: 'Замовити екскурсію',
+    reviewsTitle: 'Відгуки про цю екскурсію',
+    reviewsCount: (n: number) => `${n} ${n === 1 ? 'відгук' : n < 5 ? 'відгуки' : 'відгуків'}`,
+    noReviews: 'Поки що немає відгуків про цю екскурсію. Будьте першим!',
+    reviewsNote: '',
+  },
+  // cspell:disable
+  pl: {
+    back: 'Wróć do wszystkich wycieczek',
+    duration: 'Czas trwania',
+    price: 'Cena',
+    languages: 'Języki',
+    groupType: 'Rodzaj grupy',
+    types: { both: 'Indywidualna / firmowa', corporate: 'Firmowa', individual: 'Indywidualna' },
+    highlights: 'Co zobaczycie:',
+    bring: 'Co zabrać ze sobą:',
+    bringList: [
+      'Wygodne buty do chodzenia',
+      'Wodę (zwłaszcza latem)',
+      'Aparat albo telefon do zdjęć',
+      'Nakrycie głowy i okulary przeciwsłoneczne (latem)',
+    ],
+    meeting: 'Miejsce spotkania:',
+    meetingIntro: 'Miejsce spotkania ustalamy indywidualnie przy rezerwacji. Zwykle to punkty w centrum miasta:',
+    meetingPoints: [
+      'Rynek (centrum historycznego miasta)',
+      'Teatr Opery (Prospekt Swobody)',
+      'Wasz hotel (przy wycieczkach autokarowych)',
+    ],
+    book: 'Zarezerwuj wycieczkę',
+    reviewsTitle: 'Opinie o tej wycieczce',
+    reviewsCount: (n: number) => {
+      const lastTwo = n % 100;
+      const last = n % 10;
+      const word = n === 1 ? 'opinia' : last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'opinie' : 'opinii';
+      return `${n} ${word}`;
+    },
+    noReviews: 'Ta wycieczka nie ma jeszcze opinii.',
+    reviewsNote: 'Większość opinii goście napisali po ukraińsku, pokazujemy je w oryginale.',
+  },
+  // cspell:enable
+};
+
+export default function TourDetail({ tour, initialReviews, lang = 'uk' }: TourDetailProps) {
+  const t = TEXT[lang];
   const [reviews, setReviews] = useState<Review[]>(initialReviews);
 
   const fetchReviews = useCallback(async () => {
@@ -46,13 +115,13 @@ export default function TourDetail({ tour, initialReviews }: TourDetailProps) {
           className="mb-8"
         >
           <Link
-            href="/tours"
+            href={localePath(lang, '/tours')}
             className="inline-flex items-center font-semibold text-azure-600 transition-colors hover:text-azure-700"
           >
             <svg className="mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
-            Назад до всіх екскурсій
+            {t.back}
           </Link>
         </motion.div>
         <motion.div
@@ -79,7 +148,7 @@ export default function TourDetail({ tour, initialReviews }: TourDetailProps) {
                   />
                 </svg>
                 <div>
-                  <p className="text-sm text-gray-600">Тривалість</p>
+                  <p className="text-sm text-gray-600">{t.duration}</p>
                   <p className="text-lg font-semibold">{tour.duration}</p>
                 </div>
               </div>
@@ -94,7 +163,7 @@ export default function TourDetail({ tour, initialReviews }: TourDetailProps) {
                     />
                   </svg>
                   <div>
-                    <p className="text-sm text-gray-600">Ціна</p>
+                    <p className="text-sm text-gray-600">{t.price}</p>
                     <p className="text-lg font-semibold">{tour.price}</p>
                   </div>
                 </div>
@@ -110,7 +179,7 @@ export default function TourDetail({ tour, initialReviews }: TourDetailProps) {
                     />
                   </svg>
                   <div>
-                    <p className="text-sm text-gray-600">Мови</p>
+                    <p className="text-sm text-gray-600">{t.languages}</p>
                     <p className="text-lg font-semibold">{tour.languages?.join(' / ')}</p>
                   </div>
                 </div>
@@ -126,14 +195,8 @@ export default function TourDetail({ tour, initialReviews }: TourDetailProps) {
                     />
                   </svg>
                   <div>
-                    <p className="text-sm text-gray-600">Тип групи</p>
-                    <p className="text-lg font-semibold">
-                      {tour.type === 'both'
-                        ? 'Індивідуальна / Корпоративна'
-                        : tour.type === 'corporate'
-                          ? 'Корпоративна'
-                          : 'Індивідуальна'}
-                    </p>
+                    <p className="text-sm text-gray-600">{t.groupType}</p>
+                    <p className="text-lg font-semibold">{t.types[tour.type]}</p>
                   </div>
                 </div>
               )}
@@ -141,7 +204,7 @@ export default function TourDetail({ tour, initialReviews }: TourDetailProps) {
 
             {tour.highlights && tour.highlights.length > 0 && (
               <div className="mb-8">
-                <h3 className="mb-4 text-2xl font-bold text-gray-900">Що ви побачите:</h3>
+                <h3 className="mb-4 text-2xl font-bold text-gray-900">{t.highlights}</h3>
                 <ul className="grid gap-3 md:grid-cols-2">
                   {tour.highlights.map((highlight, i) => (
                     <li key={i} className="flex items-center text-lg text-gray-700">
@@ -164,87 +227,39 @@ export default function TourDetail({ tour, initialReviews }: TourDetailProps) {
             )}
 
             <div className="mb-8 rounded-lg bg-azure-50 p-6">
-              <h3 className="mb-4 text-2xl font-bold text-gray-900">Що взяти з собою:</h3>
+              <h3 className="mb-4 text-2xl font-bold text-gray-900">{t.bring}</h3>
               <ul className="space-y-2 text-gray-700">
-                <li className="flex items-center">
-                  <svg className="mr-2 h-5 w-5 text-azure-600" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fillRule="evenodd"
-                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  Зручне взуття для пішої прогулянки
-                </li>
-                <li className="flex items-center">
-                  <svg className="mr-2 h-5 w-5 text-azure-600" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fillRule="evenodd"
-                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  Вода (особливо влітку)
-                </li>
-                <li className="flex items-center">
-                  <svg className="mr-2 h-5 w-5 text-azure-600" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fillRule="evenodd"
-                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  Фотоапарат або телефон для фотографій
-                </li>
-                <li className="flex items-center">
-                  <svg className="mr-2 h-5 w-5 text-azure-600" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fillRule="evenodd"
-                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  Головний убір та сонцезахисні окуляри (влітку)
-                </li>
+                {t.bringList.map((item) => (
+                  <li key={item} className="flex items-center">
+                    <svg className="mr-2 h-5 w-5 text-azure-600" fill="currentColor" viewBox="0 0 20 20">
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                    {item}
+                  </li>
+                ))}
               </ul>
             </div>
 
             <div className="mb-8 rounded-lg bg-blue-50 p-6">
-              <h3 className="mb-4 text-2xl font-bold text-gray-900">Як дістатися:</h3>
-              <p className="mb-3 text-gray-700">
-                Місце зустрічі обговорюється індивідуально при бронюванні. Зазвичай це центральні точки міста:
-              </p>
+              <h3 className="mb-4 text-2xl font-bold text-gray-900">{t.meeting}</h3>
+              <p className="mb-3 text-gray-700">{t.meetingIntro}</p>
               <ul className="space-y-2 text-gray-700">
-                <li className="flex items-center">
-                  <svg className="mr-2 h-5 w-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fillRule="evenodd"
-                      d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  Площа Ринок (центр історичного міста)
-                </li>
-                <li className="flex items-center">
-                  <svg className="mr-2 h-5 w-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fillRule="evenodd"
-                      d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  Оперний театр (проспект Свободи)
-                </li>
-                <li className="flex items-center">
-                  <svg className="mr-2 h-5 w-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fillRule="evenodd"
-                      d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  Ваш готель (для автобусних екскурсій)
-                </li>
+                {t.meetingPoints.map((item) => (
+                  <li key={item} className="flex items-center">
+                    <svg className="mr-2 h-5 w-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                      <path
+                        fillRule="evenodd"
+                        d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                    {item}
+                  </li>
+                ))}
               </ul>
             </div>
 
@@ -260,7 +275,7 @@ export default function TourDetail({ tour, initialReviews }: TourDetailProps) {
                   d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
                 />
               </svg>
-              Замовити екскурсію
+              {t.book}
             </a>
           </div>
         </motion.div>
@@ -272,26 +287,26 @@ export default function TourDetail({ tour, initialReviews }: TourDetailProps) {
           className="mx-auto max-w-6xl"
         >
           <div className="mb-12 text-center">
-            <h2 className="mb-4 text-3xl font-bold text-gray-900 md:text-4xl">Відгуки про цю екскурсію</h2>
+            <h2 className="mb-4 text-3xl font-bold text-gray-900 md:text-4xl">{t.reviewsTitle}</h2>
             <div className="mx-auto mb-8 h-1 w-24 bg-azure-600"></div>
-            {reviews.length > 0 && (
-              <p className="text-lg text-gray-600">
-                {reviews.length} {reviews.length === 1 ? 'відгук' : reviews.length < 5 ? 'відгуки' : 'відгуків'}
-              </p>
-            )}
+            {reviews.length > 0 && <p className="text-lg text-gray-600">{t.reviewsCount(reviews.length)}</p>}
+            {t.reviewsNote && reviews.length > 0 && <p className="mt-2 text-gray-500">{t.reviewsNote}</p>}
           </div>
 
           <div className="mb-12 grid gap-8 md:grid-cols-2">
             {reviews.length > 0 ? (
-              reviews.map((review, index) => <ReviewCard key={review.id || index} review={review} index={index} />)
+              reviews.map((review, index) => (
+                <ReviewCard key={review.id || index} review={review} index={index} lang={lang} />
+              ))
             ) : (
               <div className="col-span-2 py-12 text-center">
-                <p className="text-gray-600">Поки що немає відгуків про цю екскурсію. Будьте першим!</p>
+                <p className="text-gray-600">{t.noReviews}</p>
               </div>
             )}
           </div>
 
-          <ReviewForm onSuccess={fetchReviews} tourId={tour.id} />
+          {/* The form and its messages are Ukrainian-only for now */}
+          {lang === 'uk' && <ReviewForm onSuccess={fetchReviews} tourId={tour.id} />}
         </motion.div>
       </div>
     </section>
