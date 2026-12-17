@@ -165,6 +165,7 @@ export default async function RootLayout({
                 'https://www.instagram.com/ekskursii.lviv/',
                 'https://www.facebook.com/irina.krasic.ka.55959',
                 'https://www.tiktok.com/@iryna_ekscurs_',
+                'https://www.google.com/maps/place/?q=place_id:ChIJ-9i5C6ZA100RrKpK7u8eM-k',
                 'viber://chat?number=%2B380975383348',
               ],
             }),
