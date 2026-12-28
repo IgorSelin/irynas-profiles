@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Onest, Unbounded } from 'next/font/google';
 import './globals.css';
 import TrackingScripts from '@/components/TrackingScripts';
+import VercelAnalytics from '@/components/VercelAnalytics';
 import { getMarketingSettings } from '@/lib/content';
 import { SITE_URL } from '@/lib/site';
 
@@ -173,7 +174,10 @@ export default async function RootLayout({
         />
         <TrackingScripts {...marketing} />
       </head>
-      <body className={`${onest.variable} ${unbounded.variable} font-sans`}>{children}</body>
+      <body className={`${onest.variable} ${unbounded.variable} font-sans`}>
+        {children}
+        <VercelAnalytics />
+      </body>
     </html>
   );
 }
