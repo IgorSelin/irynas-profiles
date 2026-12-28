@@ -46,31 +46,22 @@ body {
 }
 
 /* One soft shade over the whole hero photo, so the text stays readable without a visible box behind it.
-   Every gradient fades out inside the photo's own edges, never at the edge of the text block. */
+   Gradients may only be cut off by the photo's own edges, never by the edge of the text block.
+   From lg the side text reaches up into the bright sky on small laptops, so the right-hand shade is tall. */
 .hero-shade {
   pointer-events: none;
   background:
     radial-gradient(90% 45% at 50% 100%, rgb(0 0 0 / 0.35), transparent 100%),
-    linear-gradient(to top, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.5) 45%, rgb(0 0 0 / 0.12));
+    linear-gradient(to top, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.6) 60%, rgb(0 0 0 / 0.15));
 }
 
 @media (min-width: 1024px) {
   .hero-shade {
     background:
-      radial-gradient(60% 80% at 100% 100%, rgb(0 0 0 / 0.6), transparent 100%),
+      radial-gradient(75% 150% at 100% 100%, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0.62) 55%, transparent 100%),
       radial-gradient(60% 60% at 15% 100%, rgb(0 0 0 / 0.3), transparent 100%),
       linear-gradient(to top, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.3) 40%, transparent 75%);
   }
-}
-
-/* The hero video is decoration: hide the play button iOS Safari draws when autoplay is blocked (Low Power Mode) */
-video::-webkit-media-controls-start-playback-button {
-  display: none !important;
-  -webkit-appearance: none;
-}
-
-video::-webkit-media-controls {
-  display: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
